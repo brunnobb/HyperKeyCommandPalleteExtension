@@ -1,7 +1,7 @@
 # PowerShell script to generate theme-aware active/inactive Dock icons
 Add-Type -AssemblyName System.Drawing
 
-$SourcePath = "C:\Users\brunn\.gemini\antigravity\brain\2929bc62-c7cc-4b0f-9ce4-913895330d1a\hyperkey_logo_1782166999601.png"
+$SourcePath = "C:\Users\brunn\.gemini\antigravity\brain\2929bc62-c7cc-4b0f-9ce4-913895330d1a\hyperkey_logo_transparent.png"
 $AssetsDir = "c:\Workspace\PowerToys\HyperKeyCommandPalleteExtension\HyperKeyCommandPalleteExtension\Assets"
 
 if (-not (Test-Path $SourcePath)) {
@@ -47,14 +47,22 @@ function Create-ThemedIcon {
                     }
                 }
                 elseif ($Mode -eq "inactive-dark") {
-                    # Greyscale for Dark theme: Pure white silhouette preserving original alpha
-                    $newPixel = [System.Drawing.Color]::FromArgb($pixel.A, 255, 255, 255)
-                    $resized.SetPixel($x, $y, $newPixel)
+                    # Inactive Dark Theme: Make thunderbolt transparent (hollow), outline white
+                    if ($pixel.B -gt 150 -and $pixel.R -lt 100) {
+                        $resized.SetPixel($x, $y, [System.Drawing.Color]::Transparent)
+                    } else {
+                        $newPixel = [System.Drawing.Color]::FromArgb($pixel.A, 255, 255, 255)
+                        $resized.SetPixel($x, $y, $newPixel)
+                    }
                 }
                 elseif ($Mode -eq "inactive-light") {
-                    # Greyscale for Light theme: Dark grey/black silhouette preserving original alpha
-                    $newPixel = [System.Drawing.Color]::FromArgb($pixel.A, 50, 50, 50)
-                    $resized.SetPixel($x, $y, $newPixel)
+                    # Inactive Light Theme: Make thunderbolt transparent (hollow), outline dark grey
+                    if ($pixel.B -gt 150 -and $pixel.R -lt 100) {
+                        $resized.SetPixel($x, $y, [System.Drawing.Color]::Transparent)
+                    } else {
+                        $newPixel = [System.Drawing.Color]::FromArgb($pixel.A, 50, 50, 50)
+                        $resized.SetPixel($x, $y, $newPixel)
+                    }
                 }
             }
         }

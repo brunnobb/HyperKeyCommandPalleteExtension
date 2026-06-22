@@ -58,7 +58,7 @@ internal sealed partial class HyperKeyDockBand : ListItem
         }
         else
         {
-            // Greyscale icons when inactive
+            // Hollow icons when inactive
             lightIconPath = "Assets\\InactiveLight.png";
             darkIconPath = "Assets\\InactiveDark.png";
             Subtitle = "Inactive";
