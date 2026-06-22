@@ -10,19 +10,35 @@ namespace HyperKeyCommandPalleteExtension;
 public partial class HyperKeyCommandPalleteExtensionCommandsProvider : CommandProvider
 {
     private readonly ICommandItem[] _commands;
+    private readonly ICommandItem _wrappedBand;
 
     public HyperKeyCommandPalleteExtensionCommandsProvider()
     {
         DisplayName = "HyperKey for CommandPallete";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
+        Id = "com.hyperkey";
+
+        var mainPage = new HyperKeyCommandPalleteExtensionPage();
         _commands = [
-            new CommandItem(new HyperKeyCommandPalleteExtensionPage()) { Title = DisplayName },
+            new CommandItem(mainPage) { Title = DisplayName },
         ];
+
+        var dockItem = new HyperKeyDockBand(mainPage);
+        _wrappedBand = new WrappedDockItem(
+            [dockItem],
+            "com.hyperkey.dockBand",
+            "HyperKey"
+        );
     }
 
     public override ICommandItem[] TopLevelCommands()
     {
         return _commands;
+    }
+
+    public override ICommandItem[]? GetDockBands()
+    {
+        return [_wrappedBand];
     }
 
 }

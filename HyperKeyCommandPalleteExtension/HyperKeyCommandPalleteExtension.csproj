@@ -23,6 +23,10 @@
     <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
     <Content Include="Assets\StoreLogo.png" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <Content Include="Assets\ActiveDark.png" />
+    <Content Include="Assets\ActiveLight.png" />
+    <Content Include="Assets\InactiveDark.png" />
+    <Content Include="Assets\InactiveLight.png" />
   </ItemGroup>
 
   <ItemGroup>

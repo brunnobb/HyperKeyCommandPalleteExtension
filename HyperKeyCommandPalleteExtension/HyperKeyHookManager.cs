@@ -144,6 +144,8 @@ public static class HyperKeyHookManager
 
     private static readonly object _lock = new();
     
+    public static event EventHandler? StateChanged;
+    
     private static bool _isEnabled;
     private static Thread? _hookThread;
     private static volatile uint _hookThreadId;
@@ -180,6 +182,7 @@ public static class HyperKeyHookManager
             _hookThread.SetApartmentState(ApartmentState.STA);
             _hookThread.Start();
             _isEnabled = true;
+            StateChanged?.Invoke(null, EventArgs.Empty);
         }
     }
 
@@ -202,6 +205,7 @@ public static class HyperKeyHookManager
             }
 
             _isEnabled = false;
+            StateChanged?.Invoke(null, EventArgs.Empty);
         }
     }
 
@@ -217,6 +221,7 @@ public static class HyperKeyHookManager
             {
                 _isEnabled = false;
                 _hookThreadId = 0;
+                StateChanged?.Invoke(null, EventArgs.Empty);
             }
             return;
         }
