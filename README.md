@@ -6,11 +6,25 @@ A PowerToys Command Palette extension that adds **HyperKey** functionality to Wi
 
 ## Features
 
-- **HyperKey Modifier**: Hold `CapsLock` and press any other key (e.g. `CapsLock + C`) to trigger shortcuts bound to `Ctrl + Shift + Alt + Win + C`.
-- **Quick Press (Toggle CapsLock)**: Press and release `CapsLock` quickly (within 300 ms) to toggle standard capitalization lock behavior.
+- **HyperKey Modifier**: Hold the configured modifier key and press any other key to trigger shortcuts bound to the remapped chord.
+- **Customizable Modifier Key**: Choose the activation key from standard options like `Caps Lock`, `Left/Right Ctrl`, `Left/Right Shift`, `Left/Right Alt`, `Left/Right Win`, function keys `F1` through `F12`, or `None` (effectively disabled).
+- **Include Shift Key Option**: Toggle whether the simulated modifier chord includes the `Shift` key.
+- **Quick Press (Original Function)**: Press and release the modifier key quickly (within 300 ms) to toggle or trigger its original function (e.g., toggling capitalization lock for Caps Lock, or sending a standard keypress for other keys).
 - **Dynamic Command Palette Toggle**: A single "Activate/Deactivate HyperKey" command within the PowerToys Command Palette manages the hook.
 - **Isolated Hook Process**: Runs in a dedicated background STA thread within the extension COM out-of-process server, keeping the PowerToys process clean and responsive.
 - **Zero Orphaned Hooks**: The keyboard hook is automatically unregistered upon extension disposal or unloading.
+
+---
+
+## Configuration & Settings
+
+You can configure HyperKey settings directly within the PowerToys Command Palette extension settings manager:
+
+- **Modifier Key**: Choose which key acts as the HyperKey.
+  - Options include: `None` (effectively disabled), `Caps Lock (⇪)` (default), standard modifiers (Ctrl, Shift, Alt, Win for left/right keys), and function keys (`F1` through `F12`).
+  - *Fallback*: If settings are empty, `Caps Lock` is selected.
+- **Include shift key**: Toggles whether the simulated modifier chord includes the `Shift` key (emulates `Ctrl + Shift + Alt + Win` when enabled, or `Ctrl + Alt + Win` when disabled).
+  - *Default*: Enabled (`true`).
 
 ---
 

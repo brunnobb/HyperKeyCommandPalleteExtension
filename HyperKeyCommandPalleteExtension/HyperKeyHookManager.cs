@@ -152,6 +152,11 @@ public static class HyperKeyHookManager
     private static IntPtr _hookHandle = IntPtr.Zero;
     private static LowLevelKeyboardProc? _hookProc;
 
+    // Configurable state
+    private static ushort _modifierVk = VK_CAPITAL;
+    private static bool _includeShift = true;
+    private static string _modifierKeyName = "CapsLock";
+
     // Hook tracking state
     private static bool _isHolding;
     private static bool _anyOtherKeyPressed;
@@ -165,6 +170,59 @@ public static class HyperKeyHookManager
             {
                 return _isEnabled;
             }
+        }
+    }
+
+    public static void UpdateSettings(string modifierKey, bool includeShiftKey)
+    {
+        lock (_lock)
+        {
+            ushort newVk = MapKeyToVk(modifierKey);
+            bool newShift = includeShiftKey;
+
+            if (_isHolding && (newVk != _modifierVk || newShift != _includeShift))
+            {
+                // Release the simulated hold of the old key combination
+                SimulateHyperKeyHold(false);
+                _isHolding = false;
+            }
+
+            _modifierVk = newVk;
+            _includeShift = newShift;
+            _modifierKeyName = modifierKey;
+        }
+    }
+
+    public static string GetStatusDescription()
+    {
+        lock (_lock)
+        {
+            if (!_isEnabled)
+            {
+                return "HyperKey is INACTIVE";
+            }
+
+            if (_modifierVk == 0)
+            {
+                return "HyperKey is ACTIVE (None - effectively disabled)";
+            }
+
+            string keyName = _modifierKeyName switch
+            {
+                "CapsLock" => "CapsLock",
+                "LeftCtrl" => "Left Ctrl",
+                "LeftShift" => "Left Shift",
+                "LeftAlt" => "Left Alt",
+                "LeftWin" => "Left Win",
+                "RightCtrl" => "Right Ctrl",
+                "RightShift" => "Right Shift",
+                "RightAlt" => "Right Alt",
+                "RightWin" => "Right Win",
+                _ => _modifierKeyName
+            };
+
+            string modifiers = _includeShift ? "Shift+Ctrl+Win+Alt" : "Ctrl+Win+Alt";
+            return $"HyperKey is ACTIVE ({keyName} holds {modifiers})";
         }
     }
 
@@ -253,7 +311,13 @@ public static class HyperKeyHookManager
                 return CallNextHookEx(_hookHandle, nCode, wParam, lParam);
             }
 
-            if (kbd.vkCode == VK_CAPITAL)
+            ushort targetVk;
+            lock (_lock)
+            {
+                targetVk = _modifierVk;
+            }
+
+            if (targetVk != 0 && kbd.vkCode == targetVk)
             {
                 bool isKeyDown = wParam == (IntPtr)WM_KEYDOWN || wParam == (IntPtr)WM_SYSKEYDOWN;
                 bool isKeyUp = wParam == (IntPtr)WM_KEYUP || wParam == (IntPtr)WM_SYSKEYUP;
@@ -266,10 +330,10 @@ public static class HyperKeyHookManager
                         _anyOtherKeyPressed = false;
                         _pressStartTime = DateTime.UtcNow;
 
-                        // Simulate SHIFT + LEFTCTRL + WIN + ALT hold
+                        // Simulate remapped modifier hold
                         SimulateHyperKeyHold(true);
                     }
-                    return new IntPtr(1); // Swallow Caps Lock down
+                    return new IntPtr(1); // Swallow physical key down
                 }
                 else if (isKeyUp)
                 {
@@ -277,17 +341,17 @@ public static class HyperKeyHookManager
                     {
                         _isHolding = false;
 
-                        // Simulate SHIFT + LEFTCTRL + WIN + ALT release
+                        // Simulate remapped modifier release
                         SimulateHyperKeyHold(false);
 
                         var duration = DateTime.UtcNow - _pressStartTime;
                         if (duration.TotalMilliseconds < 300 && !_anyOtherKeyPressed)
                         {
-                            // Toggle Caps Lock
-                            ToggleCapsLock();
+                            // Toggle/activate original key function
+                            SendKeyTapped(targetVk);
                         }
                     }
-                    return new IntPtr(1); // Swallow Caps Lock up
+                    return new IntPtr(1); // Swallow physical key up
                 }
             }
             else
@@ -316,7 +380,16 @@ public static class HyperKeyHookManager
 
     private static void SimulateHyperKeyHold(bool press)
     {
-        ushort[] keys = [VK_LCONTROL, VK_LSHIFT, VK_LWIN, VK_LMENU];
+        bool includeShift;
+        lock (_lock)
+        {
+            includeShift = _includeShift;
+        }
+
+        ushort[] keys = includeShift 
+            ? [VK_LCONTROL, VK_LSHIFT, VK_LWIN, VK_LMENU]
+            : [VK_LCONTROL, VK_LWIN, VK_LMENU];
+
         INPUT[] inputs = new INPUT[keys.Length];
 
         for (int i = 0; i < keys.Length; i++)
@@ -341,7 +414,7 @@ public static class HyperKeyHookManager
         _ = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
     }
 
-    private static void ToggleCapsLock()
+    private static void SendKeyTapped(ushort vk)
     {
         INPUT[] inputs = new INPUT[2];
         inputs[0] = new INPUT
@@ -351,7 +424,7 @@ public static class HyperKeyHookManager
             {
                 ki = new KEYBDINPUT
                 {
-                    wVk = VK_CAPITAL,
+                    wVk = vk,
                     wScan = 0,
                     dwFlags = 0, // Key down
                     time = 0,
@@ -366,7 +439,7 @@ public static class HyperKeyHookManager
             {
                 ki = new KEYBDINPUT
                 {
-                    wVk = VK_CAPITAL,
+                    wVk = vk,
                     wScan = 0,
                     dwFlags = KEYEVENTF_KEYUP,
                     time = 0,
@@ -376,5 +449,34 @@ public static class HyperKeyHookManager
         };
 
         _ = SendInput(2, inputs, Marshal.SizeOf<INPUT>());
+    }
+
+    private static ushort MapKeyToVk(string keyName)
+    {
+        return keyName switch
+        {
+            "CapsLock" => VK_CAPITAL,
+            "LeftCtrl" => VK_LCONTROL,
+            "LeftShift" => VK_LSHIFT,
+            "LeftAlt" => VK_LMENU,
+            "LeftWin" => VK_LWIN,
+            "RightCtrl" => VK_RCONTROL,
+            "RightShift" => VK_RSHIFT,
+            "RightAlt" => VK_RMENU,
+            "RightWin" => VK_RWIN,
+            "F1" => 0x70,
+            "F2" => 0x71,
+            "F3" => 0x72,
+            "F4" => 0x73,
+            "F5" => 0x74,
+            "F6" => 0x75,
+            "F7" => 0x76,
+            "F8" => 0x77,
+            "F9" => 0x78,
+            "F10" => 0x79,
+            "F11" => 0x7A,
+            "F12" => 0x7B,
+            _ => 0 // None or invalid
+        };
     }
 }

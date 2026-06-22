@@ -17,6 +17,7 @@ This documentation details the architecture and API reference for extension deve
 - When the user releases CapsLock, simulate the release of `SHIFT + LEFTCTRL + WIN + ALT`.
 - If the user taps CapsLock quickly (default 300 ms, configurable later), simply toggle/activate CapsLock (do not simulate the hold of other keys).
 - Maintain and update the root `README.md` whenever new features, configurations, or commands are introduced to keep the user-facing documentation in sync with the codebase.
+- Never run the application directly as it is a PowerToys Command Palette extension (and runs as a packaged WinRT COM out-of-process server). Only compile the solution to validate for compiler errors and warnings, and let the user deploy/install it from Visual Studio.
 
 ## Reference Implementations
 

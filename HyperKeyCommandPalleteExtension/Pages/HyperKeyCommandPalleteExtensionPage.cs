@@ -9,8 +9,11 @@ namespace HyperKeyCommandPalleteExtension;
 
 internal sealed partial class HyperKeyCommandPalleteExtensionPage : ListPage
 {
-    public HyperKeyCommandPalleteExtensionPage()
+    private readonly SettingsManager _settingsManager;
+
+    public HyperKeyCommandPalleteExtensionPage(SettingsManager settingsManager)
     {
+        _settingsManager = settingsManager;
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         Title = "HyperKey for CommandPallete";
         Name = "Open";
@@ -19,11 +22,18 @@ internal sealed partial class HyperKeyCommandPalleteExtensionPage : ListPage
     public override IListItem[] GetItems()
     {
         var command = new ActivateHyperKeyCommand(this);
+        var settingsPage = new HyperKeySettingsPage(_settingsManager);
         return [
             new ListItem(command)
             {
                 Title = command.Name,
-                Subtitle = HyperKeyHookManager.IsEnabled ? "HyperKey is ACTIVE (CapsLock holds Shift+Ctrl+Win+Alt)" : "HyperKey is INACTIVE"
+                Subtitle = HyperKeyHookManager.GetStatusDescription()
+            },
+            new ListItem(settingsPage)
+            {
+                Title = "Settings",
+                Subtitle = "Configure modifier keys and options",
+                Icon = new IconInfo("\uE713")
             }
         ];
     }

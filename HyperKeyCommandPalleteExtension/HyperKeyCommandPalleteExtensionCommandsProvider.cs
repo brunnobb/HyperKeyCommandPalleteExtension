@@ -9,6 +9,7 @@ namespace HyperKeyCommandPalleteExtension;
 
 public partial class HyperKeyCommandPalleteExtensionCommandsProvider : CommandProvider
 {
+    private readonly SettingsManager _settingsManager;
     private readonly ICommandItem[] _commands;
     private readonly ICommandItem _wrappedBand;
 
@@ -18,7 +19,10 @@ public partial class HyperKeyCommandPalleteExtensionCommandsProvider : CommandPr
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         Id = "com.hyperkey";
 
-        var mainPage = new HyperKeyCommandPalleteExtensionPage();
+        _settingsManager = new SettingsManager();
+        Settings = _settingsManager.Settings;
+
+        var mainPage = new HyperKeyCommandPalleteExtensionPage(_settingsManager);
         _commands = [
             new CommandItem(mainPage) { Title = DisplayName },
         ];
