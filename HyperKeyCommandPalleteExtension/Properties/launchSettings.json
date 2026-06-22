@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "HyperKeyCommandPalleteExtension (Package)": {
+      "commandName": "MsixPackage",
+      "doNotLaunchApp": true
+    },
+    "HyperKeyCommandPalleteExtension (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
