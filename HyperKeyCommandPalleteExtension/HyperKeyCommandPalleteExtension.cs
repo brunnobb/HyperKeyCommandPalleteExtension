@@ -19,6 +19,7 @@ public sealed partial class HyperKeyCommandPalleteExtension : IExtension, IDispo
     public HyperKeyCommandPalleteExtension(ManualResetEvent extensionDisposedEvent)
     {
         this._extensionDisposedEvent = extensionDisposedEvent;
+        HyperKeyHookManager.StartHook();
     }
 
     public object? GetProvider(ProviderType providerType)
