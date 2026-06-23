@@ -12,22 +12,41 @@
 
     <PublishProfile>win-$(Platform).pubxml</PublishProfile>
     <EnableMsixTooling>true</EnableMsixTooling>
-    <Nullable>enable</Nullable>
+	  <Nullable>enable</Nullable>
+
+
+	  <AppxPackageIdentityName>24258Grooups.HyperKeyforCommandPalette</AppxPackageIdentityName>
+	  <AppxPackagePublisher>CN=935CC0E4-40E3-49AC-8A9A-F5D982F2A740</AppxPackagePublisher>
+	  <AppxPackageVersion>1.0.0.0</AppxPackageVersion>
+
+
   </PropertyGroup>
 
-  <ItemGroup>
-    <Content Include="Assets\SplashScreen.scale-200.png" />
-    <Content Include="Assets\LockScreenLogo.scale-200.png" />
-    <Content Include="Assets\Square150x150Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
-    <Content Include="Assets\StoreLogo.png" />
-    <Content Include="Assets\Wide310x150Logo.scale-200.png" />
-    <Content Include="Assets\ActiveDark.png" />
-    <Content Include="Assets\ActiveLight.png" />
-    <Content Include="Assets\InactiveDark.png" />
-    <Content Include="Assets\InactiveLight.png" />
-  </ItemGroup>
+	<ItemGroup>
+		<Content Include="Assets\**\*.png" />
+	</ItemGroup>
+
+	<Target Name="PrepareAssets" BeforeTargets="BeforeBuild">
+		<!-- Copy scale-specific assets to base filenames expected by store validations -->
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\Assets\Square150x150Logo.scale-200.png"
+		      DestinationFiles="$(MSBuildProjectDirectory)\Assets\Square150x150Logo.png"
+		      SkipUnchangedFiles="true" />
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\Assets\Square44x44Logo.scale-200.png"
+		      DestinationFiles="$(MSBuildProjectDirectory)\Assets\SmallTile.png"
+		      SkipUnchangedFiles="true" />
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\Assets\Wide310x150Logo.scale-200.png"
+		      DestinationFiles="$(MSBuildProjectDirectory)\Assets\Wide310x150Logo.png"
+		      SkipUnchangedFiles="true" />
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\Assets\SplashScreen.scale-200.png"
+		      DestinationFiles="$(MSBuildProjectDirectory)\Assets\SplashScreen.png"
+		      SkipUnchangedFiles="true" />
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\Assets\Square150x150Logo.scale-200.png"
+		      DestinationFiles="$(MSBuildProjectDirectory)\Assets\LargeTile.png"
+		      SkipUnchangedFiles="true" />
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\Assets\StoreLogo.scale-100.png"
+		      DestinationFiles="$(MSBuildProjectDirectory)\Assets\StoreLogo.png"
+		      SkipUnchangedFiles="true" />
+	</Target>
 
   <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
@@ -73,6 +92,7 @@
 
     <!-- When publishing trimmed, make sure to treat trimming warnings as build errors -->
     <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <DefaultLanguage>en</DefaultLanguage>
 
   </PropertyGroup>
 

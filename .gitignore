@@ -2,3 +2,11 @@
 .vs/
 
 HyperKeyCommandPalleteExtension/AppPackages/
+
+HyperKeyCommandPalleteExtension/BundleArtifacts/
+
+HyperKeyCommandPalleteExtension/bundle_mapping.txt
+
+*.msixbundle
+
+*.user
