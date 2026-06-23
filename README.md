@@ -71,7 +71,11 @@ The extension is built on top of the Microsoft Command Palette Extensions SDK an
    ```bash
    dotnet build
    ```
-2. Build and deploy the project. (To register the COM server, ensure the MSIX package is deployed or run in development mode).
-3. Open the **Command Palette** in PowerToys.
-4. Search for and select **"Reload Command Palette extensions"**.
-5. Locate the **"HyperKey for CommandPallete"** page to activate the hook.
+2. To compile and generate MSIX packages for publish/sideloading (both `x64` and `ARM64` configurations), run the provided PowerShell script from the root folder:
+   ```powershell
+   .\buildForPublish.ps1
+   ```
+3. Build and deploy the project. (To register the COM server, ensure the MSIX package is deployed or run in development mode).
+4. Open the **Command Palette** in PowerToys.
+5. Search for and select **"Reload Command Palette extensions"**.
+6. Locate the **"HyperKey for CommandPallete"** page to activate the hook.
