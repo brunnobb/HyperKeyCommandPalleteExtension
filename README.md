@@ -2,7 +2,24 @@
 
 A PowerToys Command Palette extension that adds **HyperKey** functionality to Windows. It allows you to use your `CapsLock` key as a powerful modifier key that simulates holding down `Ctrl + Shift + Alt + Win`.
 
+
+## How to solve the "office / copilot" opening when pressing hyper
+
+The default mapping of  `Ctrl + Shift + Alt + Win` is to open Office applications. Currently, you can disable this feature by changing the registry to turn off the shortcut key for opening Office applications. Pressing  `Ctrl + Shift + Alt + Win` will no longer open the Office application.
+
+However, if you want to use the "Hyper" key to set other shortcuts, you need to follow this rule and change it through the registry. Modifying the registry has risks. Perform this operation with caution.
+
+I will list the contents of the registry for closing Office application shortcuts below.
+
+Click Search on the taskbar, enter CMD, select Run as administrator to open, enter the following command and press Enter:
+
+`REG ADD HKCU\Software\Classes\ms-officeapp\Shell\Open\Command /t REG_SZ /d rundll32` After this command is completed, the Office app shortcut will be disabled and the Hyper key will not open it again.
+
+Disclaimer: Generally, modifying registry subkeys or work group is intended for advanced users, administrators, and IT Professionals. It can help fix some problems, however, serious problems might occur if you modify the registry incorrectly. Therefore, make sure that you follow these steps carefully. For further protection, back up the registry before you modify it. Then, you can restore the registry if a problem occurs. For more information about how to back up and restore the registry, click here to view the article.
+
+
 ---
+
 
 ## Features
 
